@@ -145,6 +145,10 @@ ol.how li::marker{color:var(--accent);font-weight:800}
 table.ck{border:1px solid var(--line);border-radius:12px;overflow:hidden}
 table.ck td,table.ck th{border:1px solid var(--line)}
 table.ck input[type=number]{width:76px;padding:7px;font-weight:700;text-align:center}
+table.ckedit input[type=text]{width:100%;min-width:160px}
+.unitlist{margin:4px 0 6px;padding-left:18px}
+.unitpick summary{cursor:pointer;color:var(--accent,inherit)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 table.ck .guide{font-style:italic;color:var(--muted);font-size:.82rem}
 .totalbar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .totalbar div{background:linear-gradient(180deg,var(--accent-soft),var(--surface));border:1px solid var(--line);border-radius:14px;padding:10px;display:grid}
@@ -683,7 +687,7 @@ const DEFAULT_PAS = [
   },
   {
     id: "epi1", no: 13, printNo: 1,
-    course: { programme: "DIPLOMA IN ANIMAL HEALTH AND PRODUCTION", courseCode: "", unit: "BASIC EPIDEMIOLOGY", unitCode: "0912 541 19A", series: "DECEMBER 2026", classes: "" },
+    course: { programme: "DIPLOMA IN ANIMAL HEALTH AND PRODUCTION", courseCode: "", unit: "BASIC EPIDEMIOLOGY", unitCode: "0912 541 19A", series: "DECEMBER 2026", classes: "", trainer: "Amos Ondieki" },
     title: "Determine the distribution and determinants of a disease and measure association",
     required: ["Tabulate the cases in the herd records or case dataset by animal, place and time, and describe the pattern of distribution", "Identify the host, agent and environmental determinants of the disease", "Classify the epidemiological approach as descriptive, analytic or clinical, then calculate and interpret a measure of association", "Describe the scope and importance of epidemiology in animal health practice"],
     time: 90,
@@ -721,7 +725,7 @@ const DEFAULT_PAS = [
   },
   {
     id: "epi2", no: 14, printNo: 2,
-    course: { programme: "DIPLOMA IN ANIMAL HEALTH AND PRODUCTION", courseCode: "", unit: "BASIC EPIDEMIOLOGY", unitCode: "0912 541 19A", series: "DECEMBER 2026", classes: "" },
+    course: { programme: "DIPLOMA IN ANIMAL HEALTH AND PRODUCTION", courseCode: "", unit: "BASIC EPIDEMIOLOGY", unitCode: "0912 541 19A", series: "DECEMBER 2026", classes: "", trainer: "Amos Ondieki" },
     title: "Investigate an outbreak: occurrence, transmission and disease pattern",
     required: ["Identify the primary, secondary, intrinsic and extrinsic determinants of the disease in the outbreak scenario", "Calculate the incidence and prevalence of the disease", "Identify the mode of transmission and the agent factors involved, and the factors that maintain the infection in the herd", "Determine the disease pattern and the factors influencing it, and present a short report"],
     time: 90,
@@ -760,7 +764,7 @@ const DEFAULT_PAS = [
   },
   {
     id: "epi3", no: 15, printNo: 3,
-    course: { programme: "DIPLOMA IN ANIMAL HEALTH AND PRODUCTION", courseCode: "", unit: "BASIC EPIDEMIOLOGY", unitCode: "0912 541 19A", series: "DECEMBER 2026", classes: "" },
+    course: { programme: "DIPLOMA IN ANIMAL HEALTH AND PRODUCTION", courseCode: "", unit: "BASIC EPIDEMIOLOGY", unitCode: "0912 541 19A", series: "DECEMBER 2026", classes: "", trainer: "Amos Ondieki" },
     title: "Collect disease surveillance data on a farm",
     required: ["Identify the study design (incidence or prevalence study) used in each given scenario", "Describe disease monitoring and surveillance, and identify the sources of surveillance data", "Visit the designated farm wearing PPE and observe the animals for signs of disease", "Record the surveillance data on the form and submit it"],
     time: 120,
@@ -797,7 +801,7 @@ const DEFAULT_PAS = [
   },
   {
     id: "epi4", no: 16, printNo: 4,
-    course: { programme: "DIPLOMA IN ANIMAL HEALTH AND PRODUCTION", courseCode: "", unit: "BASIC EPIDEMIOLOGY", unitCode: "0912 541 19A", series: "DECEMBER 2026", classes: "" },
+    course: { programme: "DIPLOMA IN ANIMAL HEALTH AND PRODUCTION", courseCode: "", unit: "BASIC EPIDEMIOLOGY", unitCode: "0912 541 19A", series: "DECEMBER 2026", classes: "", trainer: "Amos Ondieki" },
     title: "Develop a disease prevention programme and report a notifiable disease",
     required: ["Assess the disease risk profile of the designated farm", "Develop a disease prevention programme for the farm and revise it after feedback", "Identify the suspected notifiable disease in the given case and take the correct immediate action", "Complete the notifiable disease report and report it through the prescribed channel"],
     time: 150,
@@ -1442,16 +1446,15 @@ function wipeCard() {
 }
 function viewAdmin() {
   const U = users().filter(u => u.role !== "candidate"), P = perms(), sec = security(), mine = me();
-  const paChips = (pre, sel) => unitsList().map(un => '<div class="unitgrp"><span class="small"><b>' + esc((un.unitCode ? un.unitCode + " · " : "") + un.unit) + '</b> <span class="muted">' + esc(un.course) + '</span></span><div class="chips">' + un.pas.map(p => '<label class="chipbox"><input type="checkbox" data-' + pre + ' value="' + esc(p.id) + '"' + (sel && sel.includes(p.id) ? ' checked' : '') + '><span>PA ' + (p.printNo || p.no) + ': ' + esc(p.title) + '</span></label>').join("") + '</div></div>').join("");
   let h = '<div style="display:grid;gap:16px"><section class="card"><h2>Administrator control panel</h2><p class="small muted">Only the administrator sees this screen. Every change here is recorded in the activity log.</p><div class="tiles"><div class="tile"><b>' + U.filter(u => u.active && u.role === "assessor").length + '</b><span>Active assessors</span></div><div class="tile"><b>' + U.filter(u => u.active && u.role === "admin").length + '</b><span>Active administrators</span></div><div class="tile"><b>' + U.filter(u => u.mustChange && u.active).length + '</b><span>Temporary passwords not yet changed</span></div><div class="tile"><b>' + list("log").filter(l => l.action === "Failed login" && Date.now() - l.created < 864e5).length + '</b><span>Failed logins (24 h)</span></div></div></section>';
   // users
-  h += '<section class="card"><h2>Users and passwords</h2><p class="small muted">Give each assessor their own account. Their name and code go on every checklist they sign. Leave practicals unticked to allow all.</p>' +
+  h += '<section class="card"><h2>Users and passwords</h2><p class="small muted">Give each assessor their own account and assign only their own units. Their name and code go on every checklist they sign. An account with no units assigned can open every unit.</p>' +
     U.map(u => '<div class="box"><div class="row between"><div><b>' + esc(u.name) + '</b> <span class="small muted">' + esc(u.code) + ' · ' + ROLES[u.role].label + (u.id === (mine && mine.id) ? ' · you' : '') + '</span></div><span class="status ' + (u.active ? (u.mustChange ? 'amber">Temporary password' : 'green">Active') : 'grey">Disabled') + '</span></div><div class="small muted">Last login: ' + (u.lastLogin ? fmtTime(u.lastLogin) : "never") + '</div>' +
-      (u.role === "assessor" || u.role === "mentor" ? (u.workplace ? '<span class="small muted">Workplace: ' + esc(u.workplace) + '</span>' : '') + '<div class="chips">' + paChips('upa="' + esc(u.id) + '"', u.pas) + '</div>' : '') +
+      (u.role === "assessor" || u.role === "mentor" ? (u.workplace ? '<span class="small muted">Workplace: ' + esc(u.workplace) + '</span>' : '') + unitAssign(u) : '') +
       '<div class="row"><input type="email" id="ue_' + esc(u.id) + '" value="' + esc(u.email || "") + '" placeholder="Email for forgot password" maxlength="80" aria-label="Email for ' + esc(u.name) + '" style="max-width:260px"><button class="ghost sm" data-act="uemail" data-id="' + esc(u.id) + '">Save email</button>' + (u.email ? '' : '<span class="status amber">No email</span>') + '</div>' +
       '<div class="row"><input type="text" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" id="rp_' + esc(u.id) + '" placeholder="New temporary password" maxlength="20" autocomplete="off" style="max-width:220px"><button class="ghost sm" data-act="ureset" data-id="' + esc(u.id) + '">Reset password</button>' +
       (u.id !== (mine && mine.id) ? '<button class="ghost sm" data-act="utoggle" data-id="' + esc(u.id) + '">' + (u.active ? "Disable" : "Enable") + '</button>' + (u.role !== "mentor" ? '<button class="ghost sm" data-act="urole" data-id="' + esc(u.id) + '">Make ' + (u.role === "admin" ? "assessor" : "administrator") + '</button>' : '') + '<button class="ghost sm" data-act="udel" data-id="' + esc(u.id) + '">' + (ui.confirmDel === u.id ? "Tap again to remove" : "Remove") + '</button>' : '') + '</div></div>').join("") +
-    '<details class="box"><summary><b>Add a user</b></summary><div class="grid2"><div class="field"><label for="nuName">Full name</label><input type="text" id="nuName" maxlength="60"></div><div class="field"><label for="nuCode">Reg. or staff code</label><input type="text" id="nuCode" maxlength="24"></div><div class="field"><label for="nuRole">Role</label><select id="nuRole"><option value="assessor">Assessor (trainer)</option><option value="mentor">Workplace mentor (industry)</option><option value="admin">Administrator</option></select></div><div class="field"><label for="nuEmail">Email (for forgot password)</label><input type="email" id="nuEmail" maxlength="80" autocomplete="off" placeholder="name@kisiipoly.ac.ke"></div><div class="field"><label for="nuWork">Workplace (mentors only)</label><input type="text" id="nuWork" maxlength="80" placeholder="e.g. Green Valley Farm, Kisii"></div><div class="field"><label for="nuPw">Temporary password (6–20 characters)</label><input type="text" id="nuPw" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" maxlength="20" autocomplete="off"></div></div><span class="lbl">Practicals this assessor or mentor may use (none ticked = all)</span><div class="chips">' + paChips("nupa", []) + '</div><div class="row"><button data-act="uadd">Add user</button></div><p class="small muted">The user must change the temporary password at first login.</p></details></section>';
+    '<details class="box"><summary><b>Add a user</b></summary><div class="grid2"><div class="field"><label for="nuName">Full name</label><input type="text" id="nuName" maxlength="60"></div><div class="field"><label for="nuCode">Reg. or staff code</label><input type="text" id="nuCode" maxlength="24"></div><div class="field"><label for="nuRole">Role</label><select id="nuRole"><option value="assessor">Assessor (trainer)</option><option value="mentor">Workplace mentor (industry)</option><option value="admin">Administrator</option></select></div><div class="field"><label for="nuEmail">Email (for forgot password)</label><input type="email" id="nuEmail" maxlength="80" autocomplete="off" placeholder="name@kisiipoly.ac.ke"></div><div class="field"><label for="nuWork">Workplace (mentors only)</label><input type="text" id="nuWork" maxlength="80" placeholder="e.g. Green Valley Farm, Kisii"></div><div class="field"><label for="nuPw">Temporary password (6–20 characters)</label><input type="text" id="nuPw" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" maxlength="20" autocomplete="off"></div></div><span class="lbl">Practicals this assessor or mentor may use (none ticked = all)</span><div class="chips">' + unitPicker("nuunit", "", []) + '</div><div class="row"><button data-act="uadd">Add user</button></div><p class="small muted">The user must change the temporary password at first login.</p></details></section>';
   h += enrolCard();
   // my password
   h += '<section class="card"><h2>Change my password</h2><div class="grid2"><div class="field"><label for="mpOld">Current password</label><input type="password" id="mpOld" maxlength="20" autocomplete="current-password"></div><div class="field"><label for="mpNew">New password (6–20 characters)</label><input type="password" id="mpNew" maxlength="20" autocomplete="off"></div><div class="field"><label for="mpNew2">Type it again</label><input type="password" id="mpNew2" maxlength="20" autocomplete="off"></div></div><div class="row"><button class="ghost" data-act="mypw">Change my password</button></div></section>';
@@ -1479,7 +1482,7 @@ function adminAct(act, id, b) {
     const name = document.getElementById("nuName").value.trim(), c = code(document.getElementById("nuCode").value), role = document.getElementById("nuRole").value, pw = document.getElementById("nuPw").value;
     if (name.length < 2) { toast("Enter the user's full name."); return; } if (!c) { toast("Enter the user's code."); return; }
     if (list0.some(x => x.code === c)) { toast("That code is already used."); return; } const em = document.getElementById("nuEmail").value.trim().toLowerCase(); if (!EMAIL_RE.test(em)) { toast("Enter a valid email. It is used to reset a forgotten password."); return; } if (!/^.{6,20}$/.test(pw)) { toast("Temporary password: 6 to 20 characters."); return; }
-    const nid = "u" + uid(), sel = [...document.querySelectorAll("[data-nupa]:checked")].map(x => x.value);
+    const nid = "u" + uid(), sel = [...document.querySelectorAll("[data-nuunit]:checked")].flatMap(x => (unitsList().find(un => un.key === x.value) || { pas: [] }).pas.map(p => p.id));
     list0.push({ id: nid, name: name.slice(0, 60), code: c, role, hash: pwHash(nid, pw), pas: role !== "admin" ? sel : [], workplace: role === "mentor" ? document.getElementById("nuWork").value.trim().slice(0, 80) : "", email: em, active: true, mustChange: true, created: Date.now() });
     saveUsers(list0, name + " added. Give them the temporary password."); logAct("Added user", name + " (" + c + "), " + ROLES[role].label); renderView(); return;
   }
@@ -1998,7 +2001,16 @@ function savePdf(name, maker, okMsg) { toast("Preparing PDF…"); maker().then(b
 
 /* ================= Enrolment: courses, units and registered candidates ================= */
 function unitKeyOf(pa) { return pa && pa.course ? String(pa.course.unitCode || pa.course.unit) : "core"; }
-function unitsList() { const m = {}; pas().forEach(p => { const k = unitKeyOf(p); if (!m[k]) { const c = p.course || {}; m[k] = { key: k, course: c.programme || cfg("programme"), courseCode: c.courseCode || "", unit: c.unit || cfg("unit"), unitCode: c.unitCode || "", pas: [] }; } m[k].pas.push(p); }); return Object.values(m); }
+function unitsList() { const m = {}; pas().forEach(p => { const k = unitKeyOf(p); if (!m[k]) { const c = p.course || {}; m[k] = { key: k, course: c.programme || cfg("programme"), courseCode: c.courseCode || "", unit: c.unit || cfg("unit"), unitCode: c.unitCode || "", trainer: c.trainer || "", pas: [] }; } m[k].pas.push(p); }); return Object.values(m); }
+function unitName(un) { return (un.unitCode ? un.unitCode + " · " : "") + un.unit; }
+function unitPicker(attr, uidv, sel) { return '<div class="chips">' + unitsList().map(un => '<label class="chipbox"><input type="checkbox" data-' + attr + '="' + esc(uidv) + '" value="' + esc(un.key) + '"' + (un.pas.every(p => sel.includes(p.id)) && sel.length ? ' checked' : '') + '><span>' + esc(unitName(un)) + (un.trainer ? ' <span class="muted">· ' + esc(un.trainer) + '</span>' : '') + '</span></label>').join("") + '</div>'; }
+function unitAssign(u) {
+  const U = unitsList(), sel = u.pas || [], mine = U.filter(un => un.pas.some(p => sel.includes(p.id)));
+  const nm = String(u.name || "").toLowerCase(), hint = U.filter(un => un.trainer && !mine.includes(un) && un.trainer.toLowerCase().split(/\s+/).every(w => nm.includes(w)));
+  return '<div class="small"><b>Units</b></div>' + (mine.length ? '<ul class="small unitlist">' + mine.map(un => '<li><b>' + esc(unitName(un)) + '</b> <span class="muted">· PA ' + un.pas.filter(p => sel.includes(p.id)).map(p => p.printNo || p.no).join(", ") + '</span></li>').join("") + '</ul>' : '<p class="small muted">No units assigned yet, so this account can open every unit.</p>') +
+    (hint.length ? '<p class="small">Trainer named in the curriculum folder for <b>' + hint.map(un => esc(unitName(un))).join(", ") + '</b>. Tick it under Change units.</p>' : '') +
+    '<details class="unitpick"' + (ui.uopen === u.id ? ' open' : '') + '><summary class="small">Change units</summary>' + unitPicker("uunit", u.id, sel) + '</details>';
+}
 function unitLabel(k) { const u = unitsList().find(x => x.key === k); return u ? (u.unitCode ? u.unitCode + " " : "") + u.unit + " · " + u.course : k; }
 function candUsers() { return users().filter(u => u.role === "candidate"); }
 function enrolOn() { return candUsers().length > 0; }
@@ -2209,21 +2221,24 @@ function viewSetup() {
     '<div class="field"><label for="pTitle">Task (a. "This assessment requires the candidate to…")</label><input type="text" id="pTitle" value="' + esc(pa.title) + '"></div>' +
     '<div class="field"><label for="pReq">"You are required to", one per line</label><textarea id="pReq">' + esc(pa.required.join("\n")) + '</textarea></div>' +
     '<div class="field"><label for="pRes">Resources provided, one per line</label><textarea id="pRes">' + esc(pa.resources.join("\n")) + '</textarea></div>' +
-    '<div class="field"><label for="pCk">Observation checklist items, one per line: item | marks | marking guide (start a line with ! to mark it safety-critical)</label><textarea id="pCk" style="min-height:150px">' + esc(pa.checklist.map(c => (c.crit ? "! " : "") + c.t + " | " + c.m + " | " + c.g).join("\n")) + '</textarea></div>' +
-    '<div class="field"><label for="pSteps">Procedure steps for the candidate, one per line: step title | how-to point; how-to point | safety note</label><textarea id="pSteps" style="min-height:150px">' + esc(pa.steps.map(s => s.t + " | " + s.how.join("; ") + " | " + (s.safety || "")).join("\n")) + '</textarea></div>' +
+    '<div class="field"><span class="lbl">Observation checklist</span><div class="scroll" tabindex="0"><table class="ck ckedit"><thead><tr><th>No.</th><th>Item to be evaluated</th><th>Marks</th><th>Marking guide</th><th>Safety-critical</th><th><span class="sr">Remove</span></th></tr></thead><tbody id="ckRows">' + pa.checklist.map((c, i) => ckRow(c, i)).join("") + '</tbody></table></div><div class="row between"><button class="ghost sm" data-act="ckadd">Add checklist item</button><b class="small" id="ckTotal">Total: ' + maxMarks(pa) + ' marks</b></div></div>' +
+    '<div class="field"><span class="lbl">Procedure steps for the candidate</span><div id="stRows" style="display:grid;gap:10px">' + pa.steps.map((st, i) => stBox(st, i)).join("") + '</div><div class="row"><button class="ghost sm" data-act="stadd">Add step</button></div></div>' +
     '<div class="field"><label for="pOral">Oral questions, one per line</label><textarea id="pOral">' + esc((pa.oral || []).join("\n")) + '</textarea></div>' +
     '<div class="field"><label for="pAfter">After-the-practical tasks for the candidate, one per line</label><textarea id="pAfter">' + esc(afterOf(pa).tasks.join("\n")) + '</textarea></div>' +
     '<div class="field"><label for="pNotes">Guiding notes (key points to know), one per line</label><textarea id="pNotes">' + esc(afterOf(pa).notes.join("\n")) + '</textarea></div>' +
-    '<div class="row"><button id="saveSetup">Save</button><button class="ghost" id="resetPas">Restore the five default practicals</button></div></section>' +
+    '<div class="row"><button id="saveSetup">Save</button><button class="ghost" id="resetPas">Restore the default practicals</button></div></section>' +
     '<section class="card"><h2>Access rights</h2><p class="small muted">Users, passwords, permissions and security are managed by the administrator in the Admin screen.</p></section>' +
     '<section class="card"><h2>Backup and move data</h2><p class="small muted">Save everything on this device to one file, or restore it on another device.</p><div class="row"><button class="ghost" data-export="backup">Save backup file</button>' + importBtn("Restore from file") + '</div></section>' +
     (STANDALONE ? '<section class="card"><h2>Install on a phone</h2><p class="small muted">Android (Chrome): menu ⋮ → "Install app" or "Add to Home screen". iPhone (Safari): Share → "Add to Home Screen". After the first visit it opens with no internet.</p></section>' : '') + '</div>';
 }
+function ckRow(c, i) { return '<tr data-ckrow="1"' + (c.task ? ' data-task="' + esc(c.task) + '"' : '') + '><td data-label="No." class="ckno">' + (i + 1) + '</td><td class="ckitem"><input type="text" data-ckf="t" value="' + esc(c.t || "") + '" aria-label="Item to be evaluated" placeholder="Item to be evaluated"></td><td data-label="Marks"><input type="number" data-ckf="m" min="0" step="1" value="' + esc(c.m == null ? "" : c.m) + '" aria-label="Marks"></td><td data-label="Marking guide"><input type="text" data-ckf="g" value="' + esc(c.g || "") + '" aria-label="Marking guide" placeholder="e.g. Award 2 marks or zero"></td><td data-label="Safety-critical"><input type="checkbox" data-ckf="crit"' + (c.crit ? ' checked' : '') + ' aria-label="Safety-critical"></td><td><button class="ghost sm" data-act="ckdel">Remove</button></td></tr>'; }
+function stBox(st, i) { return '<div class="box" data-strow="1"><div class="row between"><b class="stno">Step ' + (i + 1) + '</b><button class="ghost sm" data-act="stdel">Remove</button></div><div class="field"><input type="text" data-stf="t" value="' + esc(st.t || "") + '" aria-label="Step title" placeholder="Step title"></div><div class="field"><textarea data-stf="how" aria-label="How to do it, one point per line" placeholder="How to do it, one point per line">' + esc((st.how || []).join("\n")) + '</textarea></div><div class="field"><input type="text" data-stf="safety" value="' + esc(st.safety || "") + '" aria-label="Safety note (optional)" placeholder="Safety note (optional)"></div></div>'; }
+function setupTotal() { const el = document.getElementById("ckTotal"); if (!el) return; const n = [...document.querySelectorAll('#ckRows [data-ckf="m"]')].reduce((a, x) => a + (Math.round(Number(x.value)) || 0), 0); el.textContent = "Total: " + n + " marks"; document.querySelectorAll("#ckRows .ckno").forEach((x, i) => { x.textContent = i + 1; }); document.querySelectorAll("#stRows .stno").forEach((x, i) => { x.textContent = "Step " + (i + 1); }); }
 function lines(id) { return (document.getElementById(id).value || "").split("\n").map(x => x.trim()).filter(Boolean); }
 function saveSetup() {
-  const ck = lines("pCk").map(l => { const crit = /^!\s*/.test(l); const [t, m, g] = l.replace(/^!\s*/, "").split("|").map(x => (x || "").trim()); return Object.assign(crit ? { crit: true } : {}, { t, m: Math.max(0, Math.round(Number(m) || 0)), g: g || "" }); }).filter(c => c.t && c.m > 0);
-  if (ck.length < 2) { toast("Enter at least two checklist items as: item | marks | marking guide."); return; }
-  const steps = lines("pSteps").map(l => { const [t, how, safety] = l.split("|").map(x => (x || "").trim()); return { t, how: (how || "").split(";").map(x => x.trim()).filter(Boolean), safety: safety || "" }; }).filter(s => s.t);
+  const ck = [...document.querySelectorAll("#ckRows tr[data-ckrow]")].map(r => { const f = k => r.querySelector('[data-ckf="' + k + '"]'), o = {}; if (f("crit").checked) o.crit = true; if (r.dataset.task) o.task = r.dataset.task; return Object.assign(o, { t: f("t").value.trim(), m: Math.max(0, Math.round(Number(f("m").value) || 0)), g: f("g").value.trim() }); }).filter(c => c.t && c.m > 0);
+  if (ck.length < 2) { toast("Enter at least two checklist items, each with its marks."); return; }
+  const steps = [...document.querySelectorAll("#stRows [data-strow]")].map(r => { const f = k => r.querySelector('[data-stf="' + k + '"]').value; return { t: f("t").trim(), how: f("how").split("\n").map(x => x.trim()).filter(Boolean), safety: f("safety").trim() }; }).filter(s => s.t);
   if (!steps.length) { toast("Enter at least one procedure step."); return; }
   const ps = clone(pas()), k = ps.findIndex(p => p.id === ui.setupPa), old = ps[k];
   ps[k] = Object.assign({}, old, { no: Math.max(1, Math.round(Number(document.getElementById("pNo").value) || old.no)), time: Math.max(10, Math.round(Number(document.getElementById("pTime").value) || 60)), title: document.getElementById("pTitle").value.trim() || old.title, required: lines("pReq"), resources: lines("pRes"), checklist: ck, steps, oral: lines("pOral"), after: lines("pAfter"), notes: lines("pNotes"), mentorQ: (old.mentorQ || []).filter(q => q.c < ck.length) });
@@ -2410,6 +2425,10 @@ document.addEventListener("click", ev => {
   if (b.id === "installBtn") { if (installEvt) { installEvt.prompt(); installEvt.userChoice.finally(() => { installEvt = null; b.hidden = true; }); } return; }
   if (b.id === "fSave") { saveFeedback(); return; }
   if (b.id === "saveSetup") { saveSetup(); return; }
+  if (act === "ckadd") { const tb = document.getElementById("ckRows"); if (tb) { tb.insertAdjacentHTML("beforeend", ckRow({ t: "", m: "", g: "" }, tb.children.length)); setupTotal(); tb.lastElementChild.querySelector("input").focus(); } return; }
+  if (act === "ckdel") { const r = b.closest("tr"); if (r) { r.remove(); setupTotal(); } return; }
+  if (act === "stadd") { const sr = document.getElementById("stRows"); if (sr) { sr.insertAdjacentHTML("beforeend", stBox({ t: "", how: [], safety: "" }, sr.children.length)); setupTotal(); sr.lastElementChild.querySelector("input").focus(); } return; }
+  if (act === "stdel") { const r = b.closest("[data-strow]"); if (r) { r.remove(); setupTotal(); } return; }
   if (b.id === "resetPas") { put("config", Object.assign({}, S.config, { pas: null })); ui.setupPa = ""; renderView(); toast("The default practicals are restored."); return; }
   if (b.id === "addPa") { const ps = clone(pas()), no = Math.max(...ps.map(p => p.no)) + 1, nid = "pa" + uid().slice(-6); ps.push({ id: nid, no, title: "New practical task", required: ["First task the candidate must do"], time: 60, resources: ["Resource provided"], steps: [{ t: "First step", how: ["What to do"], safety: "" }], checklist: [{ t: "First item to be evaluated", m: 10, g: "Award marks as per the guidelines" }, { t: "Second item to be evaluated", m: 10, g: "Award marks as per the guidelines" }], oral: [], mentorQ: [], record: null }); put("config", Object.assign({}, S.config, { pas: ps })); ui.setupPa = nid; renderView(); toast("Practical " + no + " added. Edit it and save."); return; }
   if (b.id === "copySum") { navigator.clipboard.writeText(document.getElementById("sumText").textContent).then(() => toast("Statement copied."), () => toast("Copy failed. Select the text and copy it.")); return; }
@@ -2523,6 +2542,8 @@ document.addEventListener("change", ev => {
   if (ds.perm && isAdmin()) { const Pm = perms(); Pm[ds.perm] = t.checked; put("config", Object.assign({}, S.config, { perms: Pm })); logAct("Changed permission", (PERMS.find(x => x[0] === ds.perm) || [])[1] + ": " + (t.checked ? "on" : "off")); renderView(); return; }
   if (ds.secs && isAdmin()) { const Sc = security(); Sc[ds.secs] = t.value; put("config", Object.assign({}, S.config, { security: Sc })); logAct("Changed photo policy", t.value); toast("Saved."); return; }
   if (ds.sec && isAdmin()) { const Sc = security(); Sc[ds.sec] = Number(t.value); put("config", Object.assign({}, S.config, { security: Sc })); logAct("Changed security", ds.sec + " = " + t.value); toast("Saved."); return; }
+  if (ds.uunit && isAdmin()) { const L = clone(users()), u = L.find(x => x.id === ds.uunit), un = unitsList().find(x => x.key === t.value); if (!u || !un) return; const set = new Set(u.pas || []); un.pas.forEach(p => t.checked ? set.add(p.id) : set.delete(p.id)); u.pas = [...set]; ui.uopen = u.id; saveUsers(L, (t.checked ? "Assigned " : "Removed ") + unitName(un) + (t.checked ? " to " : " from ") + u.name + "."); logAct("Assigned units", u.name + ": " + (u.pas.length ? unitsList().filter(x => x.pas.some(p => u.pas.includes(p.id))).map(unitName).join(", ") : "all")); return; }
+  if (ds.ckf === "m") { setupTotal(); return; }
   if (ds.upa && isAdmin()) { const L = clone(users()), u = L.find(x => x.id === ds.upa); if (!u) return; const set = new Set(u.pas || []); t.checked ? set.add(t.value) : set.delete(t.value); u.pas = [...set]; saveUsers(L, "Practicals updated for " + u.name + "."); logAct("Assigned practicals", u.name + ": " + (u.pas.length ? u.pas.map(x => "PA" + (paOf(x).printNo || paOf(x).no)).join(", ") : "all")); return; }
   if (ds.vacs && ui.d[ds.vacs]) { ui.d[ds.vacs].vacs[Number(ds.i)] = t.checked; return; }
   if (ds.oral && ui.d[ds.oral]) { const d = ui.d[ds.oral]; d.oralOk[Number(ds.i)] = t.checked; if (t.checked) d.oralAsked = true; refreshScore(ds.oral); const a = document.querySelector('[data-oralasked="' + ds.oral + '"]'); if (a) a.checked = d.oralAsked; return; }
